@@ -1,0 +1,35 @@
+<%
+const posterUrl = movie.poster_path
+    ? "https://image.tmdb.org/t/p/w500" + movie.poster_path
+    : "/images/no-poster.svg";
+const rating = Number.isFinite(Number(movie.vote_average)) && Number(movie.vote_average) > 0
+    ? Number(movie.vote_average).toFixed(1)
+    : "N/A";
+const year = movie.release_date ? movie.release_date.slice(0, 4) : "Upcoming";
+const trailerQuery = encodeURIComponent((movie.title || "Movie") + " official trailer");
+%>
+<article class="movie-card">
+    <a class="poster-link" href="/movie/<%= movie.id %>" aria-label="View details for <%= movie.title %>">
+        <img src="<%= posterUrl %>" alt="<%= movie.title %> poster" loading="lazy">
+        <span class="card-rating"><i class="fa-solid fa-star"></i> <%= rating %></span>
+        <span class="poster-play" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+    </a>
+    <div class="movie-info">
+        <h3><a href="/movie/<%= movie.id %>"><%= movie.title %></a></h3>
+        <p class="movie-meta"><%= year %><span aria-hidden="true">•</span><%= rating === "N/A" ? "Not rated yet" : rating + " / 10" %></p>
+        <div class="card-actions">
+            <a href="/movie/<%= movie.id %>" class="details-btn">Details</a>
+            <a href="https://www.youtube.com/results?search_query=<%= trailerQuery %>" target="_blank" rel="noopener noreferrer" class="trailer-btn" aria-label="Watch <%= movie.title %> trailer on YouTube"><i class="fa-solid fa-play"></i><span>Trailer</span></a>
+        </div>
+        <% if (user) { %>
+            <form action="/watchlist/add" method="POST" class="watchlist-form">
+                <input type="hidden" name="movie_id" value="<%= movie.id %>">
+                <input type="hidden" name="movie_title" value="<%= movie.title %>">
+                <input type="hidden" name="poster" value="<%= posterUrl %>">
+                <button class="watch-btn" type="submit"><i class="fa-solid fa-bookmark"></i><span>Watchlist</span></button>
+            </form>
+        <% } else { %>
+            <a class="watch-btn sign-in-cta" href="/login"><i class="fa-regular fa-bookmark"></i><span>Save to watchlist</span></a>
+        <% } %>
+    </div>
+</article>

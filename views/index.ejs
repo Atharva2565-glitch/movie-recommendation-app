@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316161c'/%3E%3Cpath d='M26 20 L46 32 L26 44 Z' fill='%23f4b860'/%3E%3C/svg%3E">
+    <meta name="description" content="Discover films, save a watchlist, and find your next favourite on MovieFlix.">
+    <title>MovieFlix — Find your next favourite</title>
+    <link rel="stylesheet" href="/css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link rel="stylesheet" href="/css/effects.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <%
+        const heroMovies = trending.filter(movie => movie.backdrop_path).slice(0, 5);
+        const collections = [
+            { id: "trending", eyebrow: "What everyone is watching", title: "Trending now", movies: trending },
+            { id: "toprated", eyebrow: "Highly rated by audiences", title: "Top rated", movies: topRated },
+            { id: "nowplaying", eyebrow: "Fresh from the big screen", title: "Now playing", movies: nowPlaying },
+            { id: "indian", eyebrow: "Cinema from India", title: "Indian favourites", movies: indianMovies }
+        ];
+    %>
+    <nav class="navbar" id="navbar" aria-label="Primary navigation">
+        <a class="logo" href="/" aria-label="MovieFlix home">
+            <i class="fa-solid fa-film" aria-hidden="true"></i><h2>MovieFlix</h2>
+        </a>
+        <button class="menu-toggle" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="site-navigation">
+            <i class="fa-solid fa-bars" aria-hidden="true"></i>
+        </button>
+        <ul class="nav-links" id="site-navigation">
+            <li><a href="#trending">Discover</a></li>
+            <li><a href="#toprated">Top rated</a></li>
+            <li><a href="#indian">Indian cinema</a></li>
+            <% if (user) { %>
+                <li><a href="/watchlist">Watchlist</a></li>
+                <li><a href="/profile">Profile</a></li>
+                <li><a href="/api/auth/logout">Sign out</a></li>
+            <% } else { %>
+                <li><a href="/login">Sign in</a></li>
+                <li><a href="/register">Create account</a></li>
+            <% } %>
+        </ul>
+    </nav>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="hero" id="home" aria-labelledby="hero-title">
+            <div class="hero-slides" aria-hidden="true">
+                <% heroMovies.forEach((movie, index) => { %>
+                    <div class="hero-slide <%= index === 0 ? 'active' : '' %>" style="background-image: url('https://image.tmdb.org/t/p/original<%= movie.backdrop_path %>')"></div>
+                <% }) %>
+            </div>
+            <div class="hero-overlay">
+                <div class="hero-content">
+                    <span class="tagline">Your next movie night starts here</span>
+                    <h1 id="hero-title">Stories worth<br>staying in for.</h1>
+                    <p>Search thousands of films, browse what is moving audiences right now, and keep your watchlist close at hand.</p>
+                    <form action="/" method="GET" class="search-box" role="search">
+                        <label class="visually-hidden" for="movie-search">Search movies</label>
+                        <input id="movie-search" type="search" name="search" placeholder="Search by title…" value="<%= search %>" autocomplete="off">
+                        <button type="submit"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><span>Search</span></button>
+                    </form>
+                    <div class="hero-buttons">
+                        <a href="#trending" class="btn-primary"><i class="fa-solid fa-compass" aria-hidden="true"></i>Start exploring</a>
+                        <a href="<%= user ? '/watchlist' : '/register' %>" class="btn-secondary"><i class="fa-solid <%= user ? 'fa-bookmark' : 'fa-user-plus' %>" aria-hidden="true"></i><%= user ? 'My watchlist' : 'Join MovieFlix' %></a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Free Movies You Can Watch Right Here -->
+        <% if (typeof freeMovies !== 'undefined' && freeMovies.length) { %>
+        <section id="free-movies" aria-labelledby="free-movies-title">
+            <div class="section-heading">
+                <div>
+                    <span class="section-kicker">Free to watch — public domain &amp; open movies</span>
+                    <h2 class="section-title" id="free-movies-title">Watch free movies right here</h2>
+                    <p class="empty-note">Full films streamed free from the Internet Archive — no account needed. Press play and watch instantly.</p>
+                </div>
+            </div>
+            <div class="movie-grid">
+                <% freeMovies.forEach(film => { %>
+                    <article class="movie-card">
+                        <a class="poster-link" href="/free-movie/<%= film.archiveId %>/watch" aria-label="Watch <%= film.title %> free">
+                            <img src="https://archive.org/services/img/<%= film.archiveId %>" alt="<%= film.title %> poster" loading="lazy">
+                            <span class="card-rating"><i class="fa-solid fa-play"></i> FREE</span>
+                            <span class="poster-play" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+                        </a>
+                        <div class="movie-info">
+                            <h3><a href="/free-movie/<%= film.archiveId %>/watch"><%= film.title %></a></h3>
+                            <p class="movie-meta"><%= film.year %><span aria-hidden="true">•</span><%= film.durationMin %> min<span aria-hidden="true">•</span><%= film.genres.join(' · ') %></p>
+                            <div class="card-actions">
+                                <a href="/free-movie/<%= film.archiveId %>/watch" class="details-btn"><i class="fa-solid fa-play"></i><span>Watch free</span></a>
+                                <a href="https://archive.org/details/<%= film.archiveId %>" target="_blank" rel="noopener noreferrer" class="trailer-btn" aria-label="View <%= film.title %> on the Internet Archive"><i class="fa-solid fa-arrow-up-right-from-square"></i><span>Archive</span></a>
+                            </div>
+                        </div>
+                    </article>
+                <% }) %>
+            </div>
+        </section>
+        <% } %>
+
+        <!-- Movie Collections -->
+        <% collections.forEach(collection => { %>
+            <section id="<%= collection.id %>" aria-labelledby="<%= collection.id %>-title">
+                <div class="section-heading">
+                    <div>
+                        <span class="section-kicker"><%= collection.eyebrow %></span>
+                        <h2 class="section-title" id="<%= collection.id %>-title"><%= collection.title %></h2>
+                    </div>
+                </div>
+                <% if (collection.movies.length) { %>
+                    <div class="row-wrapper">
+                        <button class="row-arrow left" type="button" aria-label="Scroll <%= collection.title %> left"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+                        <div class="movie-row" tabindex="0" aria-label="<%= collection.title %> movies">
+                            <% collection.movies.forEach(movie => { %><%- include('partials/movie-card', { movie, user }) %><% }) %>
+                        </div>
+                        <button class="row-arrow right" type="button" aria-label="Scroll <%= collection.title %> right"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+                    </div>
+                <% } else { %>
+                    <p class="empty-note">This collection is temporarily unavailable. Please try again soon.</p>
+                <% } %>
+            </section>
+        <% }) %>
+
+        <!-- Search Results -->
+        <% if (search) { %>
+            <section id="search-results" aria-labelledby="search-title">
+                <div class="section-heading">
+                    <div>
+                        <span class="section-kicker">Search results</span>
+                        <h2 class="section-title" id="search-title">Films matching “<%= search %>”</h2>
+                    </div>
+                </div>
+                <% if (movies.length) { %>
+                    <div class="movie-grid">
+                        <% movies.forEach(movie => { %><%- include('partials/movie-card', { movie, user }) %><% }) %>
+                    </div>
+                <% } else { %>
+                    <p class="empty-note">No films found. Try a different title or a shorter search.</p>
+                <% } %>
+            </section>
+        <% } %>
+    </main>
+
+    <footer>
+        <div class="footer-content">
+            <h2>MovieFlix</h2>
+            <p>Thoughtful discovery for your next great watch.</p>
+            <div class="footer-links">
+                <a href="#trending">Discover</a>
+                <a href="#toprated">Top rated</a>
+                <a href="/about">About</a>
+                <a href="/contact">Contact</a>
+            </div>
+            <hr>
+            <p class="copyright">© 2026 MovieFlix. Movie metadata powered by TMDb.</p>
+        </div>
+    </footer>
+
+    <script src="/js/redesign.js"></script>
+    <script src="/js/effects.js"></script>
+    <script src="/js/trailer.js"></script>
+</body>
+</html>

@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+    <title>MovieFlix | Watch History</title>
+
+    <link rel="stylesheet" href="/css/history.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+<link rel="stylesheet" href="/css/professional.css">
+</head>
+
+<body>
+
+    <!-- ================= NAVBAR ================= -->
+
+    <nav class="navbar">
+
+        <div class="logo">
+
+            <i class="fa-solid fa-film"></i>
+
+            MovieFlix
+
+        </div>
+
+        <ul class="nav-links">
+
+            <li><a href="/">Home</a></li>
+
+            <li><a href="/watchlist">Watchlist</a></li>
+
+            <li><a href="/profile">Profile</a></li>
+
+            <li><a href="/api/auth/logout">Logout</a></li>
+
+        </ul>
+
+    </nav>
+
+    <!-- ================= HEADER ================= -->
+
+    <section class="page-header">
+
+        <h1>
+
+            <i class="fa-solid fa-clock-rotate-left"></i>
+
+            Watch History
+
+        </h1>
+
+        <p>
+
+            Movies you've recently viewed.
+
+        </p>
+
+    </section>
+
+    <!-- ================= HISTORY ================= -->
+
+    <section class="history-container">
+
+        <% if(movies.length===0){ %>
+
+            <div class="empty">
+
+                <i class="fa-solid fa-film"></i>
+
+                <h2>No Movies Watched Yet</h2>
+
+                <p>
+
+                    Start exploring movies to build your history.
+
+                </p>
+
+                <a href="/" class="home-btn">
+
+                    Browse Movies
+
+                </a>
+
+            </div>
+
+        <% } else { %>
+
+            <div class="movie-grid">
+
+                <% movies.forEach(movie=>{ %>
+
+                    <div class="movie-card">
+
+                        <a href="/movie/<%= movie.movie_id %>">
+
+                            <img
+                                src="https://image.tmdb.org/t/p/w500<%= movie.poster %>"
+                                alt="<%= movie.title %>">
+
+                        </a>
+
+                        <div class="movie-info">
+
+                            <h3>
+
+                                <%= movie.title %>
+
+                            </h3>
+
+                            <span>
+
+                                <i class="fa-solid fa-clock"></i>
+
+                                <%= new Date(movie.watched_at).toLocaleString() %>
+
+                            </span>
+
+                        </div>
+
+                    </div>
+
+                <% }) %>
+
+            </div>
+
+        <% } %>
+
+    </section>
+
+<script src="/js/effects.js"></script>
+
+</body>
+
+</html>

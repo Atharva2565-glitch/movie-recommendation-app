@@ -1,0 +1,331 @@
+<%
+    const posterUrl = movie.posterUrl ? movie.posterUrl : (movie.poster_path ? "https://image.tmdb.org/t/p/w500" + movie.poster_path : "/images/no-poster.svg");
+    const backdropUrl = movie.posterUrl ? movie.posterUrl : ("https://image.tmdb.org/t/p/w780" + (movie.backdrop_path || movie.poster_path || ""));
+    const detailsHref = movie.isFreeMovie ? "/" : "/movie/" + movie.id;
+%>
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2316161c'/%3E%3Cpath d='M26 20 L46 32 L26 44 Z' fill='%23f4b860'/%3E%3C/svg%3E">
+
+    <title><%= movie.title %> | MovieFlix</title>
+
+    <link rel="stylesheet" href="/css/style.css">
+<link rel="stylesheet" href="/css/professional.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+</head>
+
+<body class="watch-body">
+
+<nav class="navbar" id="navbar">
+
+    <div class="logo">
+        <i class="fa-solid fa-film"></i>
+        <h2>MovieFlix</h2>
+    </div>
+
+    <ul class="nav-links">
+
+        <li><a href="/">Home</a></li>
+        <li><a href="<%= detailsHref %>">Details</a></li>
+        <li><a href="/watchlist">Watchlist</a></li>
+
+        <% if(user){ %>
+            <li><a href="/api/auth/logout">Logout</a></li>
+        <% } else { %>
+            <li><a href="/login">Login</a></li>
+        <% } %>
+
+    </ul>
+
+</nav>
+
+<section class="watch-wrap reveal in-view">
+
+    <div class="watch-head">
+
+        <img
+            src="<%= posterUrl %>"
+            alt="<%= movie.title %>"
+            class="watch-poster">
+
+        <div class="watch-meta">
+
+            <span class="watch-badge" id="streamBadge"><%= demoSrc.url.includes('mux.dev') || demoSrc.title.includes('Demo') ? 'DEMO STREAM' : 'STREAM' %></span>
+
+            <h1><%= movie.title %></h1>
+
+            <p class="watch-year">
+                <%= movie.release_date ? movie.release_date.slice(0,4) : 'N/A' %> ·
+                <%= movie.vote_average ? '★ ' + movie.vote_average.toFixed(1) : '' %>
+            </p>
+
+            <% if (demoSrc.source === 'archive') { %>
+            <p class="watch-note" style="background:#dbeafe;color:#1e3a8a;border:1px solid #bfdbfe;padding:8px 12px;border-radius:6px;">
+                <i class="fa-solid fa-circle-info"></i>
+                Free movie streaming right here from the Internet Archive (public domain / open license): <strong><%= movie.title %></strong>.
+            </p>
+            <% } else if (typeof manifestError !== 'undefined' && manifestError) { %>
+            <p class="watch-note" style="background:#fee2e2;color:#7f1d1d;border:1px solid #fecaca;padding:8px 12px;border-radius:6px;">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+                Provider unavailable (<%= manifestError %>). Showing demo stream instead.
+            </p>
+            <% } else if (demoSrc.url.includes('mux.dev')) { %>
+            <p class="watch-note">
+                <i class="fa-solid fa-circle-info"></i>
+                Playing a free, open-license sample film to demonstrate the player.
+            </p>
+            <% } else { %>
+            <p class="watch-note" style="background:#dcfce7;color:#14532d;border:1px solid #bbf7d0;padding:8px 12px;border-radius:6px;">
+                <i class="fa-solid fa-satellite-dish"></i>
+                Live stream loaded from provider.
+            </p>
+            <% } %>
+
+            <div class="watch-actions">
+
+                <a href="<%= detailsHref %>" class="btn-secondary">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <%= movie.isFreeMovie ? 'Back to Home' : 'Back to Details' %>
+                </a>
+
+                <form action="/watchlist/add" method="POST" class="inline-form">
+
+                    <input type="hidden" name="movie_id" value="<%= movie.id %>">
+
+                    <input type="hidden" name="movie_title" value="<%= movie.title %>">
+
+                    <input type="hidden"
+                           name="poster"
+                           value="<%= posterUrl %>">
+
+                    <button class="btn-primary" type="submit">
+                        <i class="fa-solid fa-bookmark"></i>
+                        Watchlist
+                    </button>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="player-frame">
+
+        <video id="demoPlayer" class="demo-player" controls autoplay playsinline poster="<%= backdropUrl %>" data-fallback-src="<%= demoSrc.fallbackUrl || '' %>">
+            <source src="<%= demoSrc.url %>" type="<%= demoSrc.url.includes('.m3u8') ? 'application/x-mpegURL' : 'video/mp4' %>">
+            Your browser does not support HTML5 video.
+        </video>
+
+        <div id="playerError" style="display:none;margin-top:12px;padding:12px;border-radius:8px;background:#fee2e2;color:#7f1d1d;border:1px solid #fecaca;">
+            <i class="fa-solid fa-circle-exclamation"></i> <span id="playerErrorText">Playback failed.</span>
+            <br><small>If you configured VIDEO_MANIFEST_BASE_URL, verify it returns a valid .m3u8/.mp4 URL and allows CORS. Otherwise, the demo player will try its built-in fallback.</small>
+        </div>
+
+        <p class="player-caption" id="playerCaption">
+            <i class="fa-solid fa-play"></i>
+            Now playing: <strong><%= demoSrc.title %></strong> — <code style="font-size:0.85em;word-break:break-all" id="playerCaptionUrl"><%= demoSrc.url %></code>
+        </p>
+
+    </div>
+
+</section>
+
+<footer>
+
+    <div class="footer-content">
+
+        <h2>🎬 MovieFlix</h2>
+
+        <p>Your Ultimate Movie Recommendation Platform</p>
+
+        <hr>
+
+        <p class="copyright">
+            © 2026 MovieFlix. All Rights Reserved.
+        </p>
+
+    </div>
+
+</footer>
+
+<!-- HLS player (for .m3u8 streams) -->
+<script src="/js/hls.min.js"></script>
+<script>
+(function () {
+    var video = document.getElementById("demoPlayer");
+    var errBox = document.getElementById("playerError");
+    var errText = document.getElementById("playerErrorText");
+    var captionUrl = document.getElementById("playerCaptionUrl");
+    var hls = null;
+    var usingFallback = false;
+    var networkRetries = 0;
+    var mediaRetries = 0;
+
+    if (!video) return;
+
+    var source = video.querySelector("source");
+    if (!source) return;
+
+    var primarySrc = source.getAttribute("src") || "";
+    var fallbackSrc = video.getAttribute("data-fallback-src") || "";
+
+    function showError(msg) {
+        if (errBox && errText) {
+            errText.textContent = msg;
+            errBox.style.display = "block";
+        }
+        console.error("[player]", msg);
+    }
+
+    function clearError() {
+        if (errBox) errBox.style.display = "none";
+    }
+
+    function updateCaption(url) {
+        if (captionUrl) captionUrl.textContent = url;
+    }
+
+    function tryAutoplay() {
+        var playPromise = video.play();
+        if (!playPromise || !playPromise.catch) return;
+        playPromise.catch(function (err) {
+            if (err && err.name === "NotAllowedError") {
+                clearError();
+                return;
+            }
+            showError("Video is ready, but autoplay was blocked. Press play to start.");
+        });
+    }
+
+    function destroyHls() {
+        if (hls) {
+            hls.destroy();
+            hls = null;
+        }
+    }
+
+    function loadDirect(url) {
+        destroyHls();
+        video.src = url;
+        video.load();
+        tryAutoplay();
+    }
+
+    function useFallback(message) {
+        if (usingFallback) {
+            showError(message);
+            return;
+        }
+
+        if (!fallbackSrc) {
+            showError(message);
+            return;
+        }
+
+        usingFallback = true;
+        destroyHls();
+        clearError();
+        video.src = fallbackSrc;
+        video.load();
+        updateCaption(fallbackSrc);
+        tryAutoplay();
+
+        video.addEventListener("error", function onFallbackError() {
+            video.removeEventListener("error", onFallbackError);
+            showError("Playback failed on both the HLS stream and the MP4 fallback.");
+        });
+    }
+
+    function loadHls(url) {
+        if (window.Hls && Hls.isSupported()) {
+            hls = new Hls({
+                enableWorker: true,
+                lowLatencyMode: false
+            });
+
+            hls.loadSource(url);
+            hls.attachMedia(video);
+
+            hls.on(Hls.Events.MANIFEST_PARSED, function () {
+                clearError();
+                tryAutoplay();
+            });
+
+            hls.on(Hls.Events.ERROR, function (event, data) {
+                if (!data || !data.fatal) return;
+
+                if (data.type === Hls.ErrorTypes.NETWORK_ERROR && networkRetries < 2) {
+                    networkRetries += 1;
+                    hls.startLoad();
+                    return;
+                }
+
+                if (data.type === Hls.ErrorTypes.MEDIA_ERROR && mediaRetries < 2) {
+                    mediaRetries += 1;
+                    hls.recoverMediaError();
+                    return;
+                }
+
+                destroyHls();
+                useFallback("The HLS stream could not be played in this browser.");
+            });
+
+            return;
+        }
+
+        if (video.canPlayType("application/vnd.apple.mpegurl")) {
+            video.addEventListener("loadedmetadata", function onNativeReady() {
+                video.removeEventListener("loadedmetadata", onNativeReady);
+                clearError();
+                tryAutoplay();
+            });
+
+            video.addEventListener("error", function onNativeError() {
+                video.removeEventListener("error", onNativeError);
+                useFallback("Native HLS playback failed for this stream.");
+            });
+
+            video.src = url;
+            video.load();
+            return;
+        }
+
+        useFallback("HLS playback is not supported in this browser.");
+    }
+
+    video.addEventListener("error", function () {
+        if (usingFallback) return;
+        var mediaError = video.error;
+        var detail = mediaError ? "code " + mediaError.code + " " + mediaError.message : "unknown media error";
+
+        if (fallbackSrc) {
+            useFallback("The primary video source failed (" + detail + "). Switching to the MP4 fallback.");
+            return;
+        }
+
+        showError("Video playback failed (" + detail + ").");
+    });
+
+    var isDirectFile = /\.(mp4|webm|ogg|ogv)(\?|#|$)/i.test(primarySrc);
+
+    if (isDirectFile) {
+        loadDirect(primarySrc);
+        return;
+    }
+
+    loadHls(primarySrc);
+})();
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,39 @@
+:root {
+    --mf-ink: #101014;
+    --mf-surface: #1b1b22;
+    --mf-panel: #24242d;
+    --mf-border: rgba(255, 255, 255, .12);
+    --mf-text: #f7f3ec;
+    --mf-muted: #b9b4ae;
+    --mf-gold: #f4b860;
+    --mf-gold-strong: #ffc876;
+    --mf-danger: #ef6a62;
+}
+
+html { background: var(--mf-ink); }
+body { background: var(--mf-ink); color: var(--mf-text); }
+::selection { background: var(--mf-gold); color: #21170d; }
+
+:focus-visible {
+    outline: 3px solid var(--mf-gold-strong);
+    outline-offset: 3px;
+}
+
+.form-message {
+    min-height: 1.5rem;
+    margin: 1rem 0 0;
+    text-align: center;
+    font-size: .92rem;
+}
+
+.form-message.success { color: #91e6ad; }
+.form-message.error { color: #ff9d96; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        scroll-behavior: auto !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+    }
+}

@@ -1,0 +1,18 @@
+# Ignore environment files
+.env
+.env.local
+.env.*.local
+
+# Node
+node_modules/
+
+# Logs
+npm-debug.log
+yarn-error.log
+
+# Local session cookies + database exports (never commit)
+cookies.txt
+export-bson.js
+export-bson.zip
+sample_*.bson
+database/*.sql

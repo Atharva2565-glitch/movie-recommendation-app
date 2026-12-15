@@ -1,0 +1,66 @@
+/* MovieFlix shared page components */
+.section-kicker { color: var(--mf-gold); font-size: .78rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+.section-heading { align-items: end; display: flex; gap: 1rem; justify-content: space-between; margin-bottom: 1.5rem; }
+.section-heading p { color: var(--mf-muted); margin: .35rem 0 0; }
+.page-shell { margin: 0 auto; max-width: 1240px; padding: 7.75rem 1.5rem 4rem; }
+
+.detail-hero { background: linear-gradient(135deg, rgba(255,255,255,.08), rgba(255,255,255,.025)); border: 1px solid var(--mf-border); border-radius: 1.5rem; display: grid; gap: clamp(1.5rem, 4vw, 3rem); grid-template-columns: minmax(220px, 320px) minmax(0, 1fr); overflow: hidden; padding: clamp(1.25rem, 3vw, 2.5rem); }
+.detail-poster { aspect-ratio: 2 / 3; border-radius: 1rem; box-shadow: 0 1.25rem 3.5rem rgba(0,0,0,.35); height: 100%; object-fit: cover; width: 100%; }
+.detail-copy { align-self: center; }
+.detail-copy h1 { font-size: clamp(2.15rem, 5vw, 4rem); line-height: 1.05; margin: .4rem 0 1rem; }
+.detail-lede { color: var(--mf-muted); font-size: 1.04rem; line-height: 1.8; max-width: 68ch; }
+.detail-facts { display: flex; flex-wrap: wrap; gap: .65rem; list-style: none; margin: 1.5rem 0; padding: 0; }
+.detail-facts li { background: rgba(244,184,96,.1); border: 1px solid rgba(244,184,96,.2); border-radius: 999px; color: #f7dfbb; font-size: .88rem; padding: .5rem .75rem; }
+.detail-actions, .watch-actions { align-items: center; display: flex; flex-wrap: wrap; gap: .75rem; }
+.detail-actions form, .watch-actions form { margin: 0; }
+.content-section { margin-top: 3.5rem; }
+.content-section .movie-row { padding: .25rem 0 1rem; }
+
+.review-layout { display: grid; gap: 1.5rem; grid-template-columns: minmax(250px, .8fr) minmax(0, 1.7fr); }
+.review-form, .review-card { background: var(--mf-surface); border: 1px solid var(--mf-border); border-radius: 1rem; }
+.review-form { padding: 1.25rem; }
+.review-form label { display: block; font-size: .9rem; font-weight: 700; margin: 1rem 0 .5rem; }
+.review-form textarea { background: #141419; border: 1px solid var(--mf-border); border-radius: .7rem; color: var(--mf-text); font: inherit; padding: .75rem; resize: vertical; width: 100%; }
+.review-form textarea:focus { border-color: var(--mf-gold); outline: none; }
+.star-rating { display: flex; gap: .25rem; margin: .5rem 0; }
+.star { color: #767277; cursor: pointer; font-size: 1.5rem; }
+.star.active, .star:hover { color: var(--mf-gold); }
+.review-list { display: grid; gap: .75rem; }
+.review-card { padding: 1.1rem 1.25rem; }
+.review-top { align-items: center; display: flex; gap: .75rem; justify-content: space-between; }
+.review-user { align-items: center; display: flex; gap: .65rem; }
+.review-user > i { color: var(--mf-gold); font-size: 1.5rem; }
+.review-user h4 { margin: 0; }
+.review-user span { color: var(--mf-muted); display: block; font-size: .8rem; margin-top: .1rem; }
+.review-stars { color: var(--mf-gold); display: flex; gap: .1rem; }
+.review-content { color: var(--mf-muted); line-height: 1.65; margin: .9rem 0 0; }
+
+.watch-wrap { margin: 0 auto; max-width: 1100px; padding: 7.5rem 1.5rem 4rem; }
+.watch-head { align-items: center; display: grid; gap: 2rem; grid-template-columns: 180px minmax(0, 1fr); margin-bottom: 2rem; }
+.watch-poster { aspect-ratio: 2 / 3; border-radius: .8rem; box-shadow: 0 1rem 2.5rem rgba(0,0,0,.3); object-fit: cover; width: 100%; }
+.watch-meta h1 { font-size: clamp(2rem, 4vw, 3.3rem); margin: .6rem 0; }
+.watch-badge { background: rgba(244,184,96,.16); border: 1px solid rgba(244,184,96,.3); border-radius: 999px; color: var(--mf-gold); display: inline-block; font-size: .75rem; font-weight: 800; letter-spacing: .08em; padding: .35rem .6rem; }
+.watch-year, .watch-note { color: var(--mf-muted); line-height: 1.6; }
+.player-frame { background: #050506; border: 1px solid var(--mf-border); border-radius: 1rem; overflow: hidden; }
+.demo-player { aspect-ratio: 16 / 9; background: #050506; display: block; max-height: 70vh; width: 100%; }
+.player-caption { color: var(--mf-muted); font-size: .9rem; margin: 0; padding: .8rem 1rem; }
+
+.watchlist-container { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); margin: 0 auto; max-width: 1180px; padding: 0 1.5rem; }
+.watch-card { background: var(--mf-surface); border: 1px solid var(--mf-border); border-radius: 1rem; display: grid; grid-template-columns: 94px minmax(0, 1fr); gap: 1rem; overflow: hidden; padding: .75rem; }
+.watch-card .watch-poster { border-radius: .6rem; }
+.watch-info { align-self: center; }
+.watch-info h2 { font-size: 1rem; margin: 0 0 .4rem; }
+.watch-info p { color: var(--mf-muted); font-size: .85rem; margin: 0; }
+.watch-info > div { align-items: center; display: flex; gap: .5rem; }
+.remove-btn { background: transparent; border: 1px solid rgba(239,106,98,.45); border-radius: .55rem; color: #ffaba5; display: inline-flex; justify-content: center; padding: .6rem .7rem; }
+.remove-btn:hover { background: rgba(239,106,98,.12); }
+.empty-state { color: var(--mf-muted); margin: 0 auto; max-width: 500px; padding: 5rem 1.5rem; text-align: center; }
+.empty-state i { color: var(--mf-gold); font-size: 3.5rem; }
+.empty-state h2 { color: var(--mf-text); margin: 1rem 0 .5rem; }
+
+@media (max-width: 760px) {
+    .page-shell { padding: 6.5rem 1rem 3rem; }
+    .detail-hero, .review-layout { grid-template-columns: 1fr; }
+    .detail-poster { margin: 0 auto; max-width: 260px; }
+    .watch-head { grid-template-columns: 110px minmax(0, 1fr); gap: 1.1rem; }
+}

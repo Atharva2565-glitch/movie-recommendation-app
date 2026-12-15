@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create your account | MovieFlix</title>
+    <link rel="stylesheet" href="/css/register.css">
+    <link rel="stylesheet" href="/css/effects.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="register-shell">
+    <div class="register-box">
+        <div class="brand-lockup"><i class="fa-solid fa-film"></i> MovieFlix</div>
+        <h1>Create your account</h1>
+        <p>Save films, track what you watch, and find your next favourite.</p>
+
+        <form id="registerForm">
+            <input
+                type="text"
+                id="fullname"
+                placeholder="Full Name"
+                required
+                minlength="2"
+                autocomplete="name"
+            >
+            <input
+                type="email"
+                id="email"
+                placeholder="Email Address"
+                required
+                autocomplete="email"
+            >
+            <input
+                type="password"
+                id="password"
+                placeholder="Password (8+ characters)"
+                required
+                minlength="8"
+                autocomplete="new-password"
+            >
+            <button type="submit">Create account</button>
+        </form>
+
+        <p id="message" class="form-message" role="alert" aria-live="polite"></p>
+
+        <div class="login-link">
+            Already have an account?
+            <a href="/login">Login</a>
+        </div>
+    </div>
+</div>
+
+<script src="/js/register.js"></script>
+<script src="/js/effects.js"></script>
+</body>
+</html>
