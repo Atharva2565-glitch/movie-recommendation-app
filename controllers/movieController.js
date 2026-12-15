@@ -40,6 +40,10 @@ const searchMovies = async (req, res) => {
 
         if (movieName) {
             movies = await movieService.searchMovies(movieName);
+            if (!movies.length) {
+                // TMDb unreachable/empty: fall back to the Archive catalogue.
+                movies = await freeMovies.searchArchive(movieName);
+            }
         }
 
         const results = await Promise.allSettled([
@@ -49,7 +53,7 @@ const searchMovies = async (req, res) => {
             movieService.getIndianMovies()
         ]);
 
-        const trending =
+        let trending =
             results[0].status === "fulfilled" ? results[0].value : [];
 
         const topRated =
@@ -60,6 +64,12 @@ const searchMovies = async (req, res) => {
 
         const indianMovies =
             results[3].status === "fulfilled" ? results[3].value : [];
+
+        // TMDb down/empty: never leave the home page empty — fill
+        // Trending with the free films people can watch right away.
+        if (!trending.length) {
+            trending = freeMovies.getFreeMovies().map(freeMovies.toCardMovie);
+        }
 
         res.render("index", {
             movies,
@@ -78,7 +88,7 @@ const searchMovies = async (req, res) => {
 
         res.render("index", {
             movies: [],
-            trending: [],
+            trending: freeMovies.getFreeMovies().map(freeMovies.toCardMovie),
             topRated: [],
             nowPlaying: [],
             indianMovies: [],
@@ -341,9 +351,20 @@ const getFreeMovieWatch = async (req, res) => {
 
     try {
 
-        const film = freeMovies.findByArchiveId(req.params.archiveId);
+        const curated = freeMovies.findByArchiveId(req.params.archiveId);
 
-        if (!film) {
+        let demoSrc = getDemoStream(req.params.archiveId);
+        let manifestError = null;
+        let streamInfo = null;
+
+        try {
+            streamInfo = await freeMovies.getStreamInfo(req.params.archiveId);
+        } catch (e) {
+            manifestError = e.message;
+            console.log(`[watch-free] Archive resolve failed for ${req.params.archiveId}: ${e.message} -> demo fallback`);
+        }
+
+        if (!curated && !streamInfo) {
 
             return res.render("error", {
                 message: "That free film could not be found.",
@@ -352,35 +373,44 @@ const getFreeMovieWatch = async (req, res) => {
 
         }
 
-        const movie = {
-            id: film.archiveId,
-            title: film.title,
-            poster_path: null,
-            posterUrl: freeMovies.posterUrl(film.archiveId),
-            backdrop_path: null,
-            release_date: String(film.year),
-            vote_average: 0,
-            overview: film.overview,
-            genres: film.genres.map((name) => ({ name })),
-            runtime: film.durationMin,
-            isFreeMovie: true,
-        };
+        let film = curated;
+        if (!film) {
+            const m = streamInfo.metadata || {};
+            const yearRaw = m.year || (m.date ? String(m.date).slice(0, 4) : "");
+            const genres = typeof m.genre === "string" ? m.genre.split(";").map((s) => s.trim()).filter(Boolean) : [];
+            const desc = Array.isArray(m.description) ? m.description.join(" ") : (m.description || "");
+            film = {
+                title: m.title || req.params.archiveId,
+                year: parseInt(yearRaw, 10) || null,
+                durationMin: freeMovies.parseRuntime(m.runtime),
+                genres: genres,
+                overview: String(desc).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim().slice(0, 600),
+            };
+        }
 
-        let demoSrc = getDemoStream(film.archiveId);
-        let manifestError = null;
-
-        try {
-            const streamUrl = await freeMovies.resolveStream(film.archiveId);
+        if (streamInfo) {
             demoSrc = {
-                url: streamUrl,
+                url: streamInfo.url,
                 fallbackUrl: null,
                 title: film.title,
                 source: "archive",
             };
-        } catch (e) {
-            manifestError = e.message;
-            console.log(`[watch-free] Archive resolve failed for ${film.archiveId}: ${e.message} -> demo fallback`);
+            manifestError = null;
         }
+
+        const movie = {
+            id: req.params.archiveId,
+            title: film.title,
+            poster_path: null,
+            posterUrl: freeMovies.posterUrl(req.params.archiveId),
+            backdrop_path: null,
+            release_date: film.year ? String(film.year) : "",
+            vote_average: 0,
+            overview: film.overview,
+            genres: (film.genres || []).map((name) => ({ name })),
+            runtime: film.durationMin || null,
+            isFreeMovie: true,
+        };
 
         return res.render("watch", {
             movie,

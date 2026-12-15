@@ -182,6 +182,83 @@ function pickStreamFile(files) {
 }
 
 async function resolveStream(archiveId) {
+    const info = await getStreamInfo(archiveId);
+    return info.url;
+}
+
+function parseRuntime(value) {
+    if (value === null || value === undefined) return null;
+    if (typeof value === "number" && Number.isFinite(value)) return Math.round(value);
+    const s = String(value).trim();
+    if (!s) return null;
+    const colon = s.match(/^(\d+):(\d{1,2})(?::(\d{1,2}))?$/);
+    if (colon) {
+        if (colon[3] !== undefined) return Math.round(Number(colon[1]) * 60 + Number(colon[2]) + Number(colon[3]) / 60);
+        return Math.round(Number(colon[1]) + Number(colon[2]) / 60);
+    }
+    const num = parseFloat(s.replace(/[^0-9.]/g, ""));
+    return Number.isFinite(num) && num > 0 ? Math.round(num) : null;
+}
+
+function toCardMovie(film) {
+    return {
+        id: film.archiveId,
+        isFreeMovie: true,
+        title: film.title,
+        posterUrl: posterUrl(film.archiveId),
+        poster_path: null,
+        backdrop_path: null,
+        release_date: film.year ? String(film.year) : "",
+        vote_average: 0,
+        overview: film.overview || "",
+        genres: (film.genres || []).map((name) => ({ name })),
+        runtime: film.durationMin || null,
+    };
+}
+
+// Search the Internet Archive catalogue (no API key needed).
+// Used as a fallback when TMDb search returns nothing.
+async function searchArchive(query, rows) {
+    try {
+        const { data } = await axios.get("https://archive.org/advancedsearch.php", {
+            timeout: 15000,
+            headers: { "User-Agent": "MovieFlix/1.0 (archive search)" },
+            params: {
+                q: `title:("${String(query).replace(/"/g, "")}") AND mediatype:(movies)`,
+                "fl[]": ["identifier", "title", "year", "date", "runtime", "downloads"],
+                rows: rows || 12,
+                "sort[]": "downloads desc",
+                output: "json",
+            },
+            validateStatus: (s) => s >= 200 && s < 300,
+        });
+        const docs = (data && data.response && data.response.docs) || [];
+        return docs
+            .filter((d) => d && d.identifier)
+            .map((d) => {
+                const year = parseInt(d.year || String(d.date || "").slice(0, 4), 10);
+                return {
+                    id: d.identifier,
+                    isFreeMovie: true,
+                    title: String(d.title || d.identifier).replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim(),
+                    posterUrl: posterUrl(d.identifier),
+                    poster_path: null,
+                    backdrop_path: null,
+                    release_date: Number.isFinite(year) ? String(year) : "",
+                    vote_average: 0,
+                    overview: "",
+                    genres: [],
+                    runtime: parseRuntime(d.runtime),
+                };
+            });
+    } catch (e) {
+        console.log(`[freeMovies] archive search failed for "${query}": ${e.message}`);
+        return [];
+    }
+}
+
+// Fetch Archive metadata once and resolve a stream URL from it.
+async function getStreamInfo(archiveId) {
     const { data } = await axios.get(
         `https://archive.org/metadata/${encodeURIComponent(archiveId)}`,
         {
@@ -195,7 +272,11 @@ async function resolveStream(archiveId) {
         throw new Error(`No playable video file found for ${archiveId}`);
     }
     const path = fileName.split("/").map(encodeURIComponent).join("/");
-    return `https://archive.org/download/${encodeURIComponent(archiveId)}/${path}`;
+    return {
+        url: `https://archive.org/download/${encodeURIComponent(archiveId)}/${path}`,
+        metadata: (data && data.metadata) || {},
+        fileName,
+    };
 }
 
 module.exports = {
@@ -207,4 +288,8 @@ module.exports = {
     resolveStream,
     pickStreamFile,
     normalizeTitle,
+    parseRuntime,
+    toCardMovie,
+    searchArchive,
+    getStreamInfo,
 };

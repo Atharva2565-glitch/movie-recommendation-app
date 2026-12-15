@@ -1,3 +1,20 @@
+<% if (movie.isFreeMovie) { %>
+<article class="movie-card">
+    <a class="poster-link" href="/free-movie/<%= movie.id %>/watch" aria-label="Watch <%= movie.title %> free">
+        <img src="<%= movie.posterUrl %>" alt="<%= movie.title %> poster" loading="lazy" onerror="this.style.display='none'">
+        <span class="card-rating"><i class="fa-solid fa-play"></i> FREE</span>
+        <span class="poster-play" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
+    </a>
+    <div class="movie-info">
+        <h3><a href="/free-movie/<%= movie.id %>/watch"><%= movie.title %></a></h3>
+        <p class="movie-meta"><%= movie.release_date ? movie.release_date.slice(0, 4) : '' %><% if (movie.runtime) { %><span aria-hidden="true">•</span><%= movie.runtime %> min<% } %></p>
+        <div class="card-actions">
+            <a href="/free-movie/<%= movie.id %>/watch" class="details-btn"><i class="fa-solid fa-play"></i><span>Watch free</span></a>
+            <a href="https://archive.org/details/<%= movie.id %>" target="_blank" rel="noopener noreferrer" class="trailer-btn" aria-label="View <%= movie.title %> on the Internet Archive"><i class="fa-solid fa-arrow-up-right-from-square"></i><span>Archive</span></a>
+        </div>
+    </div>
+</article>
+<% } else { %>
 <%
 const posterUrl = movie.poster_path
     ? "https://image.tmdb.org/t/p/w500" + movie.poster_path
@@ -33,3 +50,4 @@ const trailerQuery = encodeURIComponent((movie.title || "Movie") + " official tr
         <% } %>
     </div>
 </article>
+<% } %>

@@ -83,7 +83,7 @@
                 <% freeMovies.forEach(film => { %>
                     <article class="movie-card">
                         <a class="poster-link" href="/free-movie/<%= film.archiveId %>/watch" aria-label="Watch <%= film.title %> free">
-                            <img src="https://archive.org/services/img/<%= film.archiveId %>" alt="<%= film.title %> poster" loading="lazy">
+                            <img src="https://archive.org/services/img/<%= film.archiveId %>" alt="<%= film.title %> poster" loading="lazy" onerror="this.style.display='none'">
                             <span class="card-rating"><i class="fa-solid fa-play"></i> FREE</span>
                             <span class="poster-play" aria-hidden="true"><i class="fa-solid fa-play"></i></span>
                         </a>

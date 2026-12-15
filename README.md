@@ -27,6 +27,7 @@ The home page has a **“Watch free movies right here”** section with 13 full-
 | Source | What plays | Where |
 |---|---|---|
 | **Internet Archive (built-in)** | 13 curated public-domain / open-license full films | Home “Watch free movies” section + matching TMDb detail pages |
+| **Archive catalogue (fallback)** | Archive.org advanced search fills search results and the Trending row when TMDb is unreachable or returns nothing, so the site never looks empty | Home search + Trending |
 | `VIDEO_MANIFEST_BASE_URL` (optional env) | Your configured provider manifest for TMDB titles | `/movie/:id/watch` |
 | Demo fallback | Mux's Big Buck Bunny sample stream | When neither above is available |
 
