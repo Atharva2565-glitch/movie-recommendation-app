@@ -1,5 +1,5 @@
 <%
-const posterUrl = movie.poster_path ? "https://image.tmdb.org/t/p/w500" + movie.poster_path : "/images/no-poster.svg";
+const posterUrl = movie.posterUrl ? movie.posterUrl : (movie.poster_path ? "https://image.tmdb.org/t/p/w500" + movie.poster_path : "/images/no-poster.svg");
 const rating = Number.isFinite(Number(movie.vote_average)) && Number(movie.vote_average) > 0 ? Number(movie.vote_average).toFixed(1) : "Not rated yet";
 const releaseYear = movie.release_date ? movie.release_date.slice(0, 4) : "Release date TBA";
 const language = movie.original_language ? movie.original_language.toUpperCase() : "Unknown language";

@@ -183,6 +183,100 @@ const getMoviesByGenre = async (genreId) => {
 
 };
 
+// ================= OMDb fallback (when TMDb is down / no key) =================
+// OMDb (omdbapi.com) is a simple movie metadata API: search by title
+// and details by IMDb id. Free key (1,000 req/day) from omdbapi.com/apikeys.
+// Set OMDB_API_KEY in the environment to enable it. Results are
+// normalized to the same shape the views already expect, plus a
+// ready-to-use posterUrl (OMDb returns full poster URLs).
+
+const OMDB_BASE = "https://www.omdbapi.com";
+
+function normalizeOmdbItem(item) {
+    if (!item || !item.imdbID) return null;
+    return {
+        id: item.imdbID,
+        title: item.Title || "Untitled",
+        poster_path: null,
+        posterUrl: (item.Poster && item.Poster !== "N/A")
+            ? String(item.Poster).replace("_SX300", "_SX500")
+            : null,
+        vote_average: 0,
+        release_date: item.Year ? String(item.Year).slice(0, 4) + "-01-01" : "",
+        overview: "",
+        genres: [],
+        runtime: null,
+        backdrop_path: null,
+    };
+}
+
+function normalizeOmdbDetails(d) {
+    if (!d || d.Response === "False" || !d.imdbID) return null;
+    const yearMatch = String(d.Year || "").match(/\d{4}/);
+    const runtimeMatch = String(d.Runtime || "").match(/^\d+/);
+    const rating = parseFloat(d.imdbRating);
+    return {
+        id: d.imdbID,
+        title: d.Title || "Untitled",
+        poster_path: null,
+        posterUrl: (d.Poster && d.Poster !== "N/A") ? d.Poster : null,
+        backdrop_path: null,
+        vote_average: Number.isFinite(rating) ? rating : 0,
+        vote_count: 0,
+        release_date: yearMatch ? yearMatch[0] + "-01-01" : "",
+        overview: (d.Plot && d.Plot !== "N/A") ? d.Plot : "",
+        runtime: runtimeMatch ? parseInt(runtimeMatch[0], 10) : null,
+        genres: (typeof d.Genre === "string" && d.Genre !== "N/A")
+            ? d.Genre.split(",").map((name) => ({ name: name.trim() })).filter((g) => g.name)
+            : [],
+    };
+}
+
+async function omdbGet(params) {
+    const key = process.env.OMDB_API_KEY;
+    if (!key) return null;
+    try {
+        const { data } = await axios.get(OMDB_BASE, {
+            params: { apikey: key, ...params },
+            timeout: 8000,
+            validateStatus: (s) => s >= 200 && s < 300,
+        });
+        return data || null;
+    } catch (err) {
+        console.log("OMDb error:", err.response?.status || err.message);
+        return null;
+    }
+}
+
+async function searchOmdbMovies(query) {
+    const data = await omdbGet({ s: String(query || "").slice(0, 120), type: "movie", page: 1 });
+    if (!data || !Array.isArray(data.Search)) return [];
+    return data.Search.map(normalizeOmdbItem).filter(Boolean);
+}
+
+async function getOmdbDetails(imdbId) {
+    const data = await omdbGet({ i: imdbId, plot: "full" });
+    return normalizeOmdbDetails(data);
+}
+
+// Builds a home row from several OMDb title searches (OMDb has no
+// trending endpoint), de-duplicated by IMDb id.
+async function getOmdbCollection(terms) {
+    const seen = {};
+    const out = [];
+    for (const term of terms) {
+        const items = await searchOmdbMovies(term);
+        for (const item of items) {
+            if (!seen[item.id]) {
+                seen[item.id] = true;
+                out.push(item);
+            }
+        }
+        if (out.length >= 20) break;
+    }
+    return out.slice(0, 20);
+}
+
 module.exports = {
 
     searchMovies,
@@ -201,6 +295,13 @@ module.exports = {
 
     getIndianMovies,
 
-    getMoviesByGenre
+    getMoviesByGenre,
+
+    // OMDb fallback (see above)
+    searchOmdbMovies,
+    getOmdbDetails,
+    getOmdbCollection,
+    normalizeOmdbItem,
+    normalizeOmdbDetails
 
 };

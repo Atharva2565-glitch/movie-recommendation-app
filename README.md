@@ -27,6 +27,7 @@ The home page has a **“Watch free movies right here”** section with 13 full-
 | Source | What plays | Where |
 |---|---|---|
 | **Internet Archive (built-in)** | 13 curated public-domain / open-license full films | Home “Watch free movies” section + matching TMDb detail pages |
+| **OMDb (fallback metadata)** | When TMDb is unreachable/empty, rows and search fill from OMDb (needs `OMDB_API_KEY`, free at omdbapi.com/apikeys) with real posters/ratings | Home rows + search + details for IMDb ids |
 | **Archive catalogue (fallback)** | Archive.org advanced search fills search results and the Trending row when TMDb is unreachable or returns nothing, so the site never looks empty | Home search + Trending |
 | `VIDEO_MANIFEST_BASE_URL` (optional env) | Your configured provider manifest for TMDB titles | `/movie/:id/watch` |
 | Demo fallback | Mux's Big Buck Bunny sample stream | When neither above is available |
@@ -51,6 +52,7 @@ npm start              # http://localhost:5000
 | `MONGODB_URI` | For accounts | Atlas or local MongoDB URI. If unreachable, the site still runs in read-only browsing mode |
 | `JWT_SECRET` | For accounts | Long random string you invent |
 | `TMDB_API_KEY` | For metadata | Free key from https://www.themoviedb.org/settings/api |
+| `OMDB_API_KEY` | No (fallback) | Free key by email from https://www.omdbapi.com/apikeys — fills rows/search when TMDb is down |
 | `VIDEO_MANIFEST_BASE_URL` | No | Optional external manifest provider; leave blank to use Archive free movies + demo |
 | `VIDEO_SERVER` | No | Passed through to the manifest provider |
 | `ADMIN_EMAILS` | No | Comma-separated admin emails |

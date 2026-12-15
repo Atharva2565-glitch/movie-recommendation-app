@@ -40,8 +40,12 @@ const searchMovies = async (req, res) => {
 
         if (movieName) {
             movies = await movieService.searchMovies(movieName);
+            if (!movies.length && process.env.OMDB_API_KEY) {
+                // TMDb unreachable/empty: try OMDb (needs OMDB_API_KEY).
+                movies = await movieService.searchOmdbMovies(movieName);
+            }
             if (!movies.length) {
-                // TMDb unreachable/empty: fall back to the Archive catalogue.
+                // Still empty: fall back to the Archive catalogue.
                 movies = await freeMovies.searchArchive(movieName);
             }
         }
@@ -56,17 +60,31 @@ const searchMovies = async (req, res) => {
         let trending =
             results[0].status === "fulfilled" ? results[0].value : [];
 
-        const topRated =
+        let topRated =
             results[1].status === "fulfilled" ? results[1].value : [];
 
-        const nowPlaying =
+        let nowPlaying =
             results[2].status === "fulfilled" ? results[2].value : [];
 
-        const indianMovies =
+        let indianMovies =
             results[3].status === "fulfilled" ? results[3].value : [];
 
-        // TMDb down/empty: never leave the home page empty — fill
-        // Trending with the free films people can watch right away.
+        // TMDb down/empty: fill rows from OMDb collections when a key
+        // is configured; otherwise Trending falls back to free films.
+        if (process.env.OMDB_API_KEY) {
+            if (!trending.length) {
+                trending = await movieService.getOmdbCollection(["avengers", "batman", "harry potter", "spider-man"]);
+            }
+            if (!topRated.length) {
+                topRated = await movieService.getOmdbCollection(["lord of the rings", "inception", "interstellar", "the dark knight"]);
+            }
+            if (!nowPlaying.length) {
+                nowPlaying = await movieService.getOmdbCollection(["mission impossible", "john wick", "fast furious", "avatar"]);
+            }
+            if (!indianMovies.length) {
+                indianMovies = await movieService.getOmdbCollection(["sholay", "lagaan", "dilwale dulhania", "3 idiots"]);
+            }
+        }
         if (!trending.length) {
             trending = freeMovies.getFreeMovies().map(freeMovies.toCardMovie);
         }
@@ -110,8 +128,11 @@ const getMovieDetails = async (req, res) => {
 
     try {
 
-        // Fetch movie details
-        const movie = await movieService.getMovieDetails(req.params.id);
+        // Fetch movie details (OMDb fallback ids start with "tt")
+        const isOmdbId = /^tt\d+$/.test(req.params.id);
+        const movie = (isOmdbId && process.env.OMDB_API_KEY)
+            ? await movieService.getOmdbDetails(req.params.id)
+            : await movieService.getMovieDetails(req.params.id);
 
         if (!movie) {
 
@@ -143,9 +164,9 @@ const getMovieDetails = async (req, res) => {
 
         }
 
-        // Similar Movies
+        // Similar Movies (TMDb-only; OMDb ids have no similar endpoint here)
 
-        const similarMovies = await movieService.getSimilarMovies(req.params.id);
+        const similarMovies = isOmdbId ? [] : await movieService.getSimilarMovies(req.params.id);
 
         // Reviews
         const reviews = await Review.getReviews(movie.id);
@@ -249,7 +270,10 @@ const getMovieWatch = async (req, res) => {
 
     try {
 
-        const movie = await movieService.getMovieDetails(req.params.id);
+        const isOmdbId = /^tt\d+$/.test(req.params.id);
+        const movie = (isOmdbId && process.env.OMDB_API_KEY)
+            ? await movieService.getOmdbDetails(req.params.id)
+            : await movieService.getMovieDetails(req.params.id);
 
         if (!movie) {
 
