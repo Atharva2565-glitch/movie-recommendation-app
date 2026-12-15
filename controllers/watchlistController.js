@@ -4,46 +4,38 @@ const Watchlist = require("../models/watchlistModel");
 // Add Movie
 // ==============================
 
-const addMovie = (req, res) => {
+const addMovie = async (req, res) => {
 
-    const userId = req.user.id;
+    try {
 
-    const { movie_id, movie_title, poster } = req.body;
+        const userId = req.user.id;
+        const { movie_id, movie_title, poster } = req.body;
 
-    // Check if movie already exists
-    Watchlist.getWatchlist(userId, (err, movies) => {
-
-        if (err) {
-            console.error(err);
-            return res.status(500).send("Database Error");
+        if (!movie_id || !movie_title) {
+            return res.status(400).send("Missing movie details.");
         }
 
-        const exists = movies.find(
-            movie => movie.movie_id == movie_id
-        );
+        const exists = await Watchlist.findOne({ user_id: userId, movie_id: movie_id });
 
         if (exists) {
             return res.redirect("/watchlist");
         }
 
-        Watchlist.addToWatchlist(
-            userId,
-            movie_id,
-            movie_title,
-            poster,
-            (err) => {
+        await Watchlist.create({
+            user_id: userId,
+            movie_id: String(movie_id),
+            movie_title: String(movie_title),
+            poster: poster || "",
+        });
 
-                if (err) {
-                    console.error(err);
-                    return res.status(500).send("Failed to add movie.");
-                }
+        return res.redirect("/watchlist");
 
-                res.redirect("/watchlist");
+    } catch (err) {
 
-            }
-        );
+        console.error(err);
+        return res.status(500).send("Failed to add movie.");
 
-    });
+    }
 
 };
 
@@ -51,21 +43,28 @@ const addMovie = (req, res) => {
 // Get Watchlist
 // ==============================
 
-const getWatchlist = (req, res) => {
+const getWatchlist = async (req, res) => {
 
-    Watchlist.getWatchlist(req.user.id, (err, movies) => {
+    try {
 
-        if (err) {
-            console.error(err);
-            return res.status(500).send("Database Error");
-        }
+        const found = await Watchlist.find({ user_id: req.user.id })
+            .sort({ created_at: -1 })
+            .lean();
 
-        res.render("watchlist", {
+        // Views use movie.id (the document id) — lean() has no virtual id.
+        const movies = found.map((m) => ({ ...m, id: String(m._id) }));
+
+        return res.render("watchlist", {
             movies,
             user: req.user
         });
 
-    });
+    } catch (err) {
+
+        console.error(err);
+        return res.status(500).send("Database Error");
+
+    }
 
 };
 
@@ -73,22 +72,23 @@ const getWatchlist = (req, res) => {
 // Remove Movie
 // ==============================
 
-const removeMovie = (req, res) => {
+const removeMovie = async (req, res) => {
 
-    Watchlist.removeMovie(
-        req.params.id,
-        req.user.id,
-        (err) => {
+    try {
 
-            if (err) {
-                console.error(err);
-                return res.status(500).send("Delete Failed");
-            }
+        await Watchlist.findOneAndDelete({
+            _id: req.params.id,
+            user_id: req.user.id,
+        });
 
-            res.redirect("/watchlist");
+        return res.redirect("/watchlist");
 
-        }
-    );
+    } catch (err) {
+
+        console.error(err);
+        return res.redirect("/watchlist");
+
+    }
 
 };
 

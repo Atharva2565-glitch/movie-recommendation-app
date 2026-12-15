@@ -69,11 +69,12 @@ Saved in Watchlist
 Details
 </a>
 
-<a href="/watchlist/remove/<%= movie.id %>"
-class="remove-btn">
+<form action="/watchlist/remove/<%= movie.id %>" method="POST" style="display:inline">
+<button type="submit" class="remove-btn">
 <i class="fa-solid fa-trash"></i>
 Remove
-</a>
+</button>
+</form>
 
 </div>
 

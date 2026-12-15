@@ -1,7 +1,11 @@
 const jwt = require("jsonwebtoken");
 const User = require("../models/userModel");
 
-const authMiddleware = (req, res, next) => {
+// Protects routes that need a logged-in user (sets req.user).
+// Uses async/await — Mongoose 8 removed query callbacks, so the old
+// findById(id, callback) version threw and redirected everyone to
+// /login even with a valid cookie.
+const authMiddleware = async (req, res, next) => {
 
     const token = req.cookies.token;
 
@@ -12,19 +16,16 @@ const authMiddleware = (req, res, next) => {
     try {
 
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
+        const user = await User.findById(decoded.id);
 
-        User.findById(decoded.id, (err, result) => {
+        if (!user) {
+            return res.redirect("/login");
+        }
 
-            if (err || result.length === 0) {
-                return res.redirect("/login");
-            }
+        req.user = user;
+        res.locals.user = user;
 
-            req.user = result[0];
-            res.locals.user = result[0];
-
-            next();
-
-        });
+        return next();
 
     } catch (error) {
 
